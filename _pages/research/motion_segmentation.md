@@ -1,3 +1,3 @@
-## Motion Segmentation
+## How does the visual system parse scenes by motion?
 
-A central question in my research is how the visual system parses complex dynamic scenes into distinct entities based on differences in velocity. I am particularly focused on understanding how the brain overcomes the physical constraints of receptive fields—the "spatial bottleneck"—to solve the challenge of transparent motion. My goal is to determine the mechanistic rules that dictate whether local motion signals are integrated into a single global flow or preserved as separate, independent surfaces.
+Real environments contain overlapping moving surfaces, and the spatial bottleneck of receptive fields complicates how the brain pulls them apart. I investigate the mechanistic rules that determine when local motion signals fuse into a single global flow versus when they remain as distinct, transparent surfaces.

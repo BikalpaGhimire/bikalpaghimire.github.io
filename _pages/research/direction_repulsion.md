@@ -1,3 +1,3 @@
-## Direction Repulsion
+## How do neurons disambiguate overlapping signals?
 
-I am interested in answering how the visual system employs computational strategies to ensure robust segmentation. Specifically, I investigate how mechanisms like direction repulsion exaggerate the angular difference between overlapping signals to reduce ambiguity. My research seeks to explain how neural populations avoid simply averaging conflicting signals and instead "push" perceived directions apart to ensure that distinct objects remain clearly segregated in the final percept.
+When two motion directions occupy the same patch of visual space, naive averaging would blur them together. I examine how mechanisms like direction repulsion instead exaggerate angular differences — pushing perceived directions apart so that distinct objects remain clearly segregated in the final percept.

@@ -1,3 +1,3 @@
-## Cortico-cortical Interaction for Stable Perception
+## How do cortical areas coordinate to stabilize perception?
 
-Finally, I aim to understand how dynamic, recurrent communication between hierarchical brain areas generates a stable visual percept. I am interested in answering how feedback and synergistic interactions between early areas (encoding high-resolution details) and higher areas (encoding global context) resolve sensory noise. My research explores how these resonant circuits refine neural representations over time to maintain a coherent interpretation of the world, even when the input is ambiguous.
+Stable perception emerges from recurrent dialogue across the visual hierarchy. I study how feedback between early areas (encoding fine detail) and higher areas (encoding global context) refines noisy neural representations over time and yields a coherent interpretation of ambiguous input.
