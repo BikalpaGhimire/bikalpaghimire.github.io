@@ -2,7 +2,7 @@
 layout: profiles
 title: research
 permalink: /research/
-description: some topics of interest I have been working on
+description: questions driving my research
 nav: true
 nav_order: 2
 
