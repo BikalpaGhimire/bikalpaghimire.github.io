@@ -61,6 +61,9 @@ a:hover, button:hover { color: var(--hover); text-decoration: underline; text-un
   align-items: center;
   gap: 5.7%;
 }
+.profile-photo { margin: 0; text-align: center; }
+.profile-photo figcaption { margin-top: 13px; color: var(--secondary); font-size: 14px; line-height: 1.45; }
+.profile-photo strong { color: var(--ink); font-size: 15px; }
 .portrait, .portrait img { display: block; width: 100%; border-radius: 50%; aspect-ratio: 1; }
 .portrait img { height: auto; object-fit: cover; object-position: 50% 18%; }
 .contact, .resources { display: flex; flex-wrap: wrap; align-items: center; }
@@ -253,9 +256,13 @@ canvas { width: 100%; max-height: 46vh; object-fit: contain; background: #10141c
   .search input { flex: 1; min-width: 0; font-size: 16px; }
 }
 
+@media (min-width: 721px) and (max-width: 850px) {
+  .profile-photo figcaption { margin-inline: -12px; }
+}
+
 @media (max-width: 720px) {
   .profile { display: flex; flex-direction: column-reverse; gap: 16px; }
-  .portrait { width: 146px; }
+  .portrait { width: 146px; margin-inline: auto; }
   h1 { font-size: 31px; }
   h2 { font-size: 23px; }
   main > section { margin-top: 32px; }
