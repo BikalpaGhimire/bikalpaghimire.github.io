@@ -1,57 +1,27 @@
-# Personal Website
+# Bikalpa Ghimire
 
-This is my personal academic website built with Jekyll and the [al-folio](https://github.com/alshedivat/al-folio) theme.
+The [academic homepage](https://bikalpaghimire.github.io/) is a static site in [site/](site/). It runs without a build step, package manager or external font service.
 
-## About
+## Preview and edit
 
-This website showcases my research, publications, projects, and professional activities.
+Open [site/index.html](site/index.html) in a browser. For a local HTTP preview, run `python -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root and visit [localhost](http://127.0.0.1:8000/).
+
+- Update the bio, profile links, research, news and writing in `site/index.html`.
+- For a new paper, duplicate a `<article class="paper">` block. Give the article and its citation unique IDs, update the BibTeX and Close links, and put the thumbnail in `site/images/`.
+- Add talks and posters to their year groups. The search index comes directly from the HTML.
+- Edit the layout in `site/style.css`, the archive behavior in `site/homepage.js` and the illustrative paired dots in `site/motion.js`.
+- The four section directories preserve links to the former research, publications, news and biotech pages.
+
+## Publishing
+
+The [deployment workflow](.github/workflows/deploy.yml) publishes only the contents of `site/` to the existing `gh-pages` branch when changes to the site or workflow reach `main` or `master`. GitHub Pages serves the root of `gh-pages`. The workflow can also be run manually. A push to a feature branch does not trigger this deployment.
+
+The older Jekyll files outside `site/` remain as an archive. Changes to those files do not update the new homepage. The old Jekyll setup guides apply only to that archived version.
 
 ## Credits
 
-The structure and design of this website are inspired by [Angus F. Chapman's website](https://afchapman.github.io/). See [CREDITS.md](CREDITS.md) for full attribution.
+The design draws on [Jeff Dean](https://jeffdean.info/) and [Jon Barron](https://jonbarron.info/), including [Barron’s source](https://github.com/jonbarron/jonbarron.github.io). The HTML, layout and scripts here are tailored to this site.
 
-## Theme
+The portrait is from the original homepage. The motion-speed thumbnail displays a portion of [Huang et al., eLife, Figure 8A](https://elifesciences.org/articles/94835/figures#fig8), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The other research illustrations are original schematics. The uncalibrated motion demonstration illustrates the design of [Ghimire et al. (2025)](https://doi.org/10.64898/2025.12.04.692462).
 
-This site uses the **al-folio** Jekyll theme, a beautiful theme designed for academics and researchers.
-
-## Features
-- **Modern Aesthetics**: Glassmorphism navbar, Roboto typography, and card hover effects.
-- **Dark Mode**: Automatic dark mode support based on system preference (defaulting to dark).
-- **Responsive**: Fully responsive design for mobile and desktop.
-- **Academic Focused**: Pre-built layouts for publications, research projects, and CV.
-
-## Local Development
-
-To run this site locally:
-
-1. Install Ruby and Jekyll
-2. Clone this repository
-3. Run `bundle install`
-4. Run `bundle exec jekyll serve`
-5. Visit `http://127.0.0.1:4000` in your browser
-
-## Deployment
-
-This site is hosted on GitHub Pages at `https://bikalpaghimire.github.io`.
-
-## License
-
-The original al-folio theme is available as open source under the terms of the MIT License.
-
-## Customization Checklist
-
-- [ ] Update `_config.yml` with your personal information
-- [ ] Replace profile picture in `assets/img/pf_pic.jpg`
-- [ ] Update `_pages/about.md` with your bio
-- [ ] Update social links in `_data/socials.yml`
-- [ ] Add your publications to `_bibliography/references.bib`
-- [ ] Add news items in `_news/` folder
-- [ ] Customize projects in `_projects/` folder
-- [ ] Update CV information in `_data/cv.yml`
-- [ ] Replace or remove sample images
-- [ ] Set up Google Analytics (optional)
-- [ ] Configure domain settings if using custom domain
-
-## Contact
-
-For questions or issues, please open an issue on this repository.
+[Lato](https://www.latofonts.com/) is bundled under the [SIL Open Font License](site/fonts/OFL.txt). See [CREDITS.md](CREDITS.md) for the archived theme.
