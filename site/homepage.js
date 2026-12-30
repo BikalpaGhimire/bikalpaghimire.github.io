@@ -1,89 +1,141 @@
-// The archive is readable in full without JavaScript. Keep its views linkable.
-const archive = document.querySelector(".archive");
-const groups = Array.from(archive.querySelectorAll(".collection"));
-const tabs = Array.from(archive.querySelectorAll(".tabs a"));
-const search = archive.querySelector("input");
-const statusLine = archive.querySelector(".results");
-const labels = tabs.map(link => link.textContent);
-const entries = groups.map(group => Array.from(group.querySelectorAll(".paper, li")).map(element => {
-  const year = element.closest(".year")?.querySelector("h4").textContent ?? "";
-  const version = element.querySelector(".resources [title]")?.title ?? "";
-  const fields = element.querySelectorAll("h3, .authors, .venue, .title, .finding, .resources, pre");
-  const text = [year, version, ...Array.from(fields, field => field.textContent)].join(" ").toLowerCase().replace(/\s+/g, " ");
-  return { element, text };
-}));
+// Navigation uses regular fragment links so every section works without JavaScript.
+const navigation = document.querySelector("#sections");
+const up = document.querySelector("#up");
+const links = Array.from(navigation.querySelectorAll(".tabs a"));
+const sections = links.map(link => document.querySelector(link.hash));
+const search = navigation.querySelector("input");
+const statusLine = document.querySelector(".results");
 
-let selected = 0;
-function update(chooseMatch = false) {
-  const query = search.value.trim().toLowerCase();
-  const words = query.split(/\s+/);
-  const counts = entries.map(items => {
-    let size = 0;
-    for (const { element, text } of items) {
-      element.hidden = !words.every(word => text.includes(word));
-      if (!element.hidden) size++;
-    }
-    return size;
+function markSection() {
+  const visible = sections.filter(section => !section.hidden);
+  const atBottom = scrollY > 0 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+  const current = visible.filter(section => section.getBoundingClientRect().top <= innerHeight / 4);
+  const active = atBottom ? visible.at(-1) : current.at(-1) || visible[0];
+  links.forEach((link, i) => {
+    if (sections[i] === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
   });
-  archive.querySelectorAll(".year").forEach(year => {
-    year.hidden = !year.querySelector("li:not([hidden])");
-  });
-  const total = counts.reduce((sum, n) => sum + n, 0);
-  if (chooseMatch && !counts[selected] && total) selected = counts.findIndex(n => n > 0);
-  groups.forEach((group, i) => {
-    group.hidden = i !== selected;
-    if (i === selected) tabs[i].setAttribute("aria-current", "true");
-    else tabs[i].removeAttribute("aria-current");
-    tabs[i].textContent = labels[i] + (query ? " (" + counts[i] + ")" : "");
-  });
-  statusLine.replaceChildren();
-  if (!query) return;
-  if (!total) statusLine.textContent = "No matching papers, talks or posters.";
-  else if (!counts[selected]) statusLine.textContent = "No matching " + labels[selected].toLowerCase() + ". Try another category.";
-  else statusLine.textContent = total === 1 ? "1 match" : total + " matches";
-  const clear = document.createElement("button");
-  clear.type = "button";
-  clear.textContent = "Clear search";
-  clear.addEventListener("click", () => {
-    search.value = "";
-    update();
-    search.focus();
-  });
-  statusLine.append(clear);
+  up.hidden = navigation.getBoundingClientRect().bottom > 0;
 }
 
-function followLink() {
-  const target = document.getElementById(location.hash.slice(1));
-  const category = target?.closest(".collection");
-  if (category || target === archive || target?.id === "research" || !location.hash) {
-    selected = category ? groups.indexOf(category) : 0;
-    search.value = "";
-    update();
-    if (category) {
-      const position = category === target ? archive : target;
-      position.scrollIntoView({block: "start"});
-    }
-  }
-}
-
-tabs.forEach((link, i) => {
-  link.addEventListener("click", event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    selected = i;
-    update();
-    history.replaceState(null, "", link.hash);
+// Match projects, papers, talks, posters and writing in place.
+const entries = sections.map(section => {
+  const heading = section.querySelector("h2").textContent;
+  const items = Array.from(section.querySelectorAll(".project, .paper, .year li"));
+  return (items.length ? items : [section]).map(element => {
+    const year = element.closest(".year")?.querySelector("h3").textContent ?? "";
+    const version = element.querySelector(".resources [title]")?.title ?? "";
+    const text = [heading, year, version, element.textContent].join(" ").toLowerCase();
+    return { element, text };
   });
 });
-archive.classList.add("interactive");
-archive.querySelector(".search").hidden = false;
-search.addEventListener("input", () => update(true));
-window.addEventListener("hashchange", followLink);
-update();
-followLink();
+
+function filterSections() {
+  const query = search.value.trim().toLowerCase();
+  const terms = query.split(/\s+/);
+  let total = 0;
+  sections.forEach((section, i) => {
+    let matches = 0;
+    for (const { element, text } of entries[i]) {
+      element.hidden = !terms.every(term => text.includes(term));
+      if (!element.hidden) matches++;
+    }
+    section.querySelectorAll(".year").forEach(year => {
+      year.hidden = !year.querySelector("li:not([hidden])");
+    });
+    section.hidden = !matches;
+    total += matches;
+  });
+  statusLine.replaceChildren();
+  if (query) {
+    statusLine.textContent = total === 0 ? "No matching entries." : total === 1 ? "1 match" : total + " matches";
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "Clear search";
+    clear.addEventListener("click", () => {
+      clearSearch();
+      search.focus();
+    });
+    statusLine.append(clear);
+  }
+  markSection();
+}
+
+function clearSearch() {
+  search.value = "";
+  filterSections();
+}
+
+search.closest("label").hidden = false;
+search.addEventListener("input", filterSections);
+window.addEventListener("scroll", markSection, { passive: true });
+window.addEventListener("resize", markSection);
+document.addEventListener("click", event => {
+  if (!search.value || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#"]:not([data-cite]):not(.close)');
+  if (link && link.hash !== "#sections") clearSearch();
+});
+
+// Keep bookmarks from the former homepage useful.
+function followFragment() {
+  const redirects = new Map([
+    ["#research", "#projects"], ["#questions", "#projects"], ["#publications", "#papers"],
+    ["#background", "#top"], ["#news", "#top"]
+  ]);
+  const alias = redirects.get(location.hash);
+  if (alias) history.replaceState(history.state, "", alias);
+  const target = document.getElementById(location.hash.slice(1));
+  if (target && (alias || target.closest("[hidden]"))) {
+    if (search.value) clearSearch();
+    target.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", followFragment);
+filterSections();
+followFragment();
+
+// The thumbnail and full view share the same unmodified figure.
+const viewer = document.getElementById("viewer");
+const detail = document.getElementById("detail");
+const entire = document.getElementById("entire");
+if (viewer.showModal) {
+  document.querySelectorAll(".thumb").forEach(link => {
+    link.setAttribute("aria-haspopup", "dialog");
+    link.setAttribute("aria-label", "Enlarge " + link.dataset.title);
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const frame = link.querySelector(".frame").cloneNode(true);
+      const original = frame.querySelector("img").cloneNode();
+      document.getElementById("current-figure").textContent = link.dataset.title;
+      document.getElementById("interpretation").textContent = original.alt;
+      document.getElementById("source-link").href = link.href;
+      document.getElementById("license").hidden = link.hostname !== "elifesciences.org";
+      original.alt = "Full figure from " + link.dataset.title;
+      let full = false;
+      function render() {
+        detail.replaceChildren(full ? original : frame);
+        entire.textContent = full ? "Show selected panel" : "Show full figure";
+        viewer.scrollTop = 0;
+      }
+      entire.onclick = () => {
+        full = !full;
+        render();
+      };
+      render();
+      viewer.showModal();
+    });
+  });
+  viewer.addEventListener("click", event => {
+    if (event.target !== viewer) return;
+    const box = viewer.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) viewer.close();
+  });
+}
 
 // Keep the actual citations in HTML so they also work from a local file.
-archive.querySelectorAll("[data-cite]").forEach(link => {
+document.querySelectorAll("[data-cite]").forEach(link => {
   const panel = document.querySelector(link.hash);
   const close = panel.querySelector(".close");
   const copy = panel.querySelector("[data-copy]");
